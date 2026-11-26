@@ -87,15 +87,6 @@ namespace cLuAnker.Commands
                 }
             }
         }
-        //[Command("Dm")]
-        //[Description("Direct Message a User (LUAN ONLY)")]
-        //[RequireApplicationOwner]
-        //[AllowedProcessors(typeof(SlashCommandProcessor))]
-        //public async Task DM(SlashCommandContext ctx, string message, DiscordMember member)
-        //{
-        //    await member.SendMessageAsync(message);
-        //    await ctx.RespondAsync("sent :)", ephemeral: true);
-        //}
         [Command("Silence")]
         [Description("Timeout Member with a Specific Time")]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
