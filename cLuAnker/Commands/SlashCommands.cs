@@ -21,8 +21,48 @@ namespace cLuAnker.Commands
 {
     public class SlashCommands
     {
+        [Command("Help")]
+        [Description("View a list of commands")]
+        [AllowedProcessors(typeof(SlashCommands))]
+        public async Task Help(SlashCommandContext ctx)
+        {
+            var embed = new DiscordEmbedBuilder()
+                .WithTitle("cLuAnker Command List")
+                .WithDescription("Here, you can find all commands.")
+                .WithColor(DiscordColor.Orange)
+                .AddField("!/help", "Shows this!")
+                .AddField("!/ping", "Check latency or \'get ping information\'.")
+                .AddField("!pong", "why")
+                .AddField("!parry", "+PARRY")
+                .AddField("!opendoor", "8-3")
+                .AddField("/theirRank", "Prints the member's permission in numbers. Usage: /theirRank (member)")
+                .AddField("/chat", "Send a message as the bot. Usage: /chat (message) (messageId?) (replyPing?)")
+                .AddField("/silence", "Times out the specific member with a duration. Usage: /silence (member) (durationInSeconds?) (reason?)")
+                .AddField("/unsilence", "Untimeouts a timed out member. Usage: /unsilence (member)")
+                .AddField("/blam", "Kicks a member from the server. Usage: /blam (member) (reason?) (DmMember?)")
+                .AddField("/slime", "Bans a member from the server. Usage: /slime (member) (deleteDurationInHour?) (reason?) (DmMember?)")
+                .AddField("/pardon", "Unbans a banned member from the server. Usage: /pardon (memberId) (reason?)")
+                .AddField("/roll", "Rolls a number from X to X! Usage: /roll (start) (end)")
+                .WithFooter("\'?\' = optional, \'!\' = prefix, \'/\' = command");
+
+            var builder = new DiscordInteractionResponseBuilder()
+                .AddEmbed(embed)
+                .AsEphemeral(true);
+
+            await ctx.RespondAsync(builder);
+        }
+        [Command("Ping")]
+        [Description("Get ping information")]
+        [AllowedProcessors(typeof(SlashCommandProcessor))]
+        public async Task Ping(SlashCommandContext ctx)
+        {
+            var StartTime = DateTime.UtcNow;
+
+            var latency = (int)(DateTime.UtcNow - StartTime).TotalMilliseconds;
+            await ctx.RespondAsync($"<:checkmark:1569848187622006994> pong! ({latency} ms)");
+        }
         [Command("TheirRank")]
-        [Description("Whats the Users Rank")]
+        [Description("Prints the user permission in \'numbers\'.")]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
         public async Task TheirRank(SlashCommandContext ctx, DiscordMember member)
         {
@@ -54,7 +94,17 @@ namespace cLuAnker.Commands
         [AllowedProcessors(typeof(SlashCommandProcessor))]
         public async Task Chat(SlashCommandContext ctx, string message, DiscordChannel channel, ulong messageId = 0, bool replyPing = false)
         {
-            if (messageId == 0)
+            if (!ctx.Member.Permissions.HasPermission(DiscordPermission.ManageChannels))
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
+                return;
+            }
+            else if (!ctx.Member.Permissions.HasPermission(DiscordPermission.ManageGuild))
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
+                return;
+            }
+            else if (messageId == 0)
             {
                 try
                 {
@@ -231,7 +281,7 @@ namespace cLuAnker.Commands
         [AllowedProcessors(typeof(SlashCommandProcessor))]
         public async Task Roll(SlashCommandContext ctx, int start, int end)
         {
-            await ctx.RespondAsync("Let's go gambling!");
+            await ctx.RespondAsync("<:Information:1569848189358571550> Let's go gambling!");
             await Task.Delay(3500);
             try
             {
