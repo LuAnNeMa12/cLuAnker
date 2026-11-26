@@ -15,7 +15,8 @@ namespace cLuAnker.Commands
     public class PrefixCommands
     {
         [Command("help")]
-        public async Task Help(SlashCommandContext ctx)
+        [AllowedProcessors(typeof(TextCommandProcessor))]
+        public async Task Help(TextCommandContext ctx)
         {
             var embed = new DiscordEmbedBuilder()
                 .WithTitle("cLuAnker Command List")
@@ -37,8 +38,7 @@ namespace cLuAnker.Commands
                 .WithFooter("\'?\' = optional, \'!\' = prefix, \'/\' = command");
 
             var builder = new DiscordInteractionResponseBuilder()
-                .AddEmbed(embed)
-                .AsEphemeral(true);
+                .AddEmbed(embed);
 
             await ctx.RespondAsync(builder);
         }
