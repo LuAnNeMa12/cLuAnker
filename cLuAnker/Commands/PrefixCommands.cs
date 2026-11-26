@@ -15,6 +15,7 @@ namespace cLuAnker.Commands
     public class PrefixCommands
     {
         [Command("help")]
+        [Description("me")]
         [AllowedProcessors(typeof(TextCommandProcessor))]
         public async Task Help(TextCommandContext ctx)
         {
@@ -37,10 +38,7 @@ namespace cLuAnker.Commands
                 .AddField("/roll", "Rolls a number from X to X! Usage: /roll (start) (end)")
                 .WithFooter("\'?\' = optional, \'!\' = prefix, \'/\' = command");
 
-            var builder = new DiscordInteractionResponseBuilder()
-                .AddEmbed(embed);
-
-            await ctx.RespondAsync(builder);
+            await ctx.RespondAsync(embed);
         }
 
         [Command("ping")]

@@ -23,7 +23,7 @@ namespace cLuAnker.Commands
     {
         [Command("Help")]
         [Description("View a list of commands")]
-        [AllowedProcessors(typeof(SlashCommands))]
+        [AllowedProcessors(typeof(SlashCommandProcessor))]
         public async Task Help(SlashCommandContext ctx)
         {
             var embed = new DiscordEmbedBuilder()
