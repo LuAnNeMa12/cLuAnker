@@ -59,7 +59,7 @@ namespace cLuAnker.Commands.Slashes
 
             if (deletedCount == 0)
             {
-                await ctx.RespondAsync($"<:Information:1569848189358571550> {user.Username} had no warnings to clear.");
+                await ctx.FollowupAsync($"<:Information:1569848189358571550> {user.Username} had no warnings to clear.");
                 return;
             }
 
