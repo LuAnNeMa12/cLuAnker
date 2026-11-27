@@ -58,5 +58,17 @@ namespace cLuAnker.Database
 
             return list;
         }
+        public async Task<int> ClearWarningsAsync(ulong guildId, ulong userId)
+        {
+            await using var conn = new SqliteConnection(_connString);
+            await conn.OpenAsync();
+
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = "DELETE FROM warnings WHERE guild_id = $g AND user_id = $u;";
+            cmd.Parameters.AddWithValue("$g", (long)guildId);
+            cmd.Parameters.AddWithValue("$u", (long)userId);
+
+            return await cmd.ExecuteNonQueryAsync();
+        }
     }
 }

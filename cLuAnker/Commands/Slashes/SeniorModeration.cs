@@ -1,4 +1,5 @@
-﻿using DSharpPlus.Commands;
+﻿using cLuAnker.Database;
+using DSharpPlus.Commands;
 using DSharpPlus.Commands.Processors.SlashCommands;
 using DSharpPlus.Commands.Trees.Metadata;
 using DSharpPlus.Entities;
@@ -13,6 +14,83 @@ namespace cLuAnker.Commands.Slashes
 {
     public class SeniorModeration
     {
+        private readonly BotDB _db;
+
+        public SeniorModeration(BotDB db)
+        {
+            _db = db;
+        }
+        [Command("Warn")]
+        [Description("Warn a user")]
+        [AllowedProcessors(typeof(SlashCommandProcessor))]
+        public async Task Warn(SlashCommandContext ctx, DiscordUser user, string reason, bool DmUser = false)
+        {
+            if (ctx.Guild == null)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> Server was null!", ephemeral: true);
+                return;
+            }
+            var reasons = await _db.GetWarningsAsync(ctx.Guild.Id, user.Id);
+            try
+            {
+                await _db.AddWarningAsync(ctx.Guild.Id, user.Id, reason);
+                if (DmUser == true)
+                {
+                    await user.SendMessageAsync($"<:warning:1569848208153387098> You have been warned from {ctx.Guild.Name} for {reason}. You have {reasons.Count} warnings.");
+                }
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was warned for {reason}. They have {reasons.Count} warnings.");
+            }
+            catch (Exception ex)
+            {
+                await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to warn {user.Username}! {ex.Message}", ephemeral: true);
+            }
+        }
+        [Command("ClearWarnings")]
+        [Description("Clears all of a user's warnings")]
+        [AllowedProcessors(typeof(SlashCommandProcessor))]
+        public async Task ClearWarnings(SlashCommandContext ctx, DiscordUser user)
+        {
+            if (ctx.Guild == null)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> Server was null!", ephemeral: true);
+                return;
+            }
+            int deletedCount = await _db.ClearWarningsAsync(ctx.Guild.Id, user.Id);
+
+            if (deletedCount == 0)
+            {
+                await ctx.RespondAsync($"<:Information:1569848189358571550> {user.Username} had no warnings to clear.");
+                return;
+            }
+
+            await ctx.RespondAsync($"<:checkmark:1569848187622006994> Cleared {deletedCount} warning(s) for {user.Username}!");
+        }
+        [Command("Warnings")]
+        [Description("View a user's warnings")]
+        [AllowedProcessors(typeof(SlashCommandProcessor))]
+        public async Task Warnings(SlashCommandContext ctx, DiscordUser user)
+        {
+            if (ctx.Guild == null)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> Server was null!", ephemeral: true);
+                return;
+            }
+            var reasons = await _db.GetWarningsAsync(ctx.Guild.Id, user.Id);
+            if (reasons.Count == 0)
+            {
+                await ctx.RespondAsync("<:Information:1569848189358571550> User has no warnings!");
+                return;
+            }
+            try
+            {
+                var formatted = string.Join("\n", reasons.Select((r, i) => $"**{i + 1}.**{r}"));
+                await ctx.RespondAsync($"Warnings for {user.Username}({reasons.Count}):**\n{formatted}");
+            }
+            catch (Exception ex)
+            {
+                await ctx.RespondAsync($"Something screwed up when trying to view warnings! {ex.Message}");
+            }
+        }
         [Command("Silence")]
         [Description("Timeout Member with a Specific Time")]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
@@ -46,17 +124,15 @@ namespace cLuAnker.Commands.Slashes
                 return;
             }
             else try
-                {
-                    DateTimeOffset timeOffset = DateTimeOffset.UtcNow.AddSeconds(durationInSeconds);
-                    await member.TimeoutAsync(timeOffset, reason);
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName} has been silenced for {durationInSeconds}s", ephemeral: true);
-                }
-                catch (Exception ex)
-                {
-                    await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to silence {member.DisplayName}: {ex.Message}", ephemeral: true);
-                }
-
-
+            {
+                DateTimeOffset timeOffset = DateTimeOffset.UtcNow.AddSeconds(durationInSeconds);
+                await member.TimeoutAsync(timeOffset, reason);
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName} has been silenced for {durationInSeconds}s");
+            }
+            catch (Exception ex)
+            {
+                await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to silence {member.DisplayName}: {ex.Message}", ephemeral: true);
+            }
         }
         [Command("Unsilence")]
         [Description("Untimeout muted member")]
@@ -73,14 +149,14 @@ namespace cLuAnker.Commands.Slashes
                 await ctx.RespondAsync($"<:Information:1569848189358571550> {member.DisplayName} isn't timed out idiot", ephemeral: true);
             }
             else try
-                {
-                    await member.TimeoutAsync(null);
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName} was unsilenced.", ephemeral: true);
-                }
-                catch (Exception ex)
-                {
-                    await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to unsilence {member.DisplayName}: {ex.Message}", ephemeral: true);
-                }
+            {
+                await member.TimeoutAsync(null);
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName} was unsilenced.");
+            }
+            catch (Exception ex)
+            {
+                await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to unsilence {member.DisplayName}: {ex.Message}", ephemeral: true);
+            }
         }
         [Command("Blam")]
         [Description("Kick a member")]
@@ -99,7 +175,7 @@ namespace cLuAnker.Commands.Slashes
                         await member.SendMessageAsync($"<:warning:1569848208153387098> You were BLAMMED from {ctx.Guild.Name}\nReason:{reason}");
                     }
                     await member.RemoveAsync(reason);
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was blammed for {reason}", ephemeral: true);
+                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was blammed for {reason}");
                 }
                 catch (Exception ex)
                 {
@@ -121,10 +197,10 @@ namespace cLuAnker.Commands.Slashes
                     TimeSpan hourDuration = TimeSpan.FromHours(deleteDurationInHour);
                     if (DmMember == true)
                     {
-                        await member.SendMessageAsync($"<:warning:1569848208153387098> You were slimed out from {ctx.Guild.Name}\nReason:{reason}\nYou cannot come back from {ctx.Guild.Name} until a moderator unslimes you out.");
+                        await member.SendMessageAsync($"<:warning:1569848208153387098> You were slimed out from {ctx.Guild.Name}\nReason:{reason}\nYou cannot come back from {ctx.Guild.Name} until a moderator pardons you.");
                     }
                     await member.BanAsync(hourDuration, reason);
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was lowkey slimed out for {reason}, Their messages have been deleted for the past {deleteDurationInHour}hour(s).", ephemeral: true);
+                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was lowkey slimed out for {reason}, Their messages have been deleted for the past {deleteDurationInHour}hour(s).");
                 }
                 catch (Exception ex)
                 {
@@ -145,7 +221,7 @@ namespace cLuAnker.Commands.Slashes
             else try
                 {
                     await ctx.Guild.UnbanMemberAsync(memberId, reason);
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> The User ID {memberId} was pardoned successfully", ephemeral: true);
+                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> The User ID {memberId} was pardoned successfully");
                 }
                 catch (Exception ex)
                 {
