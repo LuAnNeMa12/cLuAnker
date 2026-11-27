@@ -16,8 +16,8 @@ Moderation commands, common commands, and the random/fun commands.
 Type in /help for a list of commands.
 
 ## Required Permissions?
-Moderate Members
-Kick Members
+Moderate Members,
+Kick Members,
 Ban Members
 (NOT FINAL, LIKE I SAID IT WILL BE UPDATED)
 
