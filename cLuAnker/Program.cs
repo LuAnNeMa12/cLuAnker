@@ -1,10 +1,13 @@
 ﻿
+using cLuAnker.Commands.Slashes;
+using cLuAnker.Database;
 using DSharpPlus;
 using DSharpPlus.Commands;
 using DSharpPlus.Commands.Processors.SlashCommands;
 using DSharpPlus.Commands.Processors.TextCommands;
 using DSharpPlus.Commands.Processors.TextCommands.Parsing;
 using DSharpPlus.Entities;
+using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
 
 namespace cLuAnker
@@ -24,7 +27,15 @@ namespace cLuAnker
             }
 
             // discordclient
-            var builder = DiscordClientBuilder.CreateDefault(token, DiscordIntents.AllUnprivileged | DiscordIntents.MessageContents);
+            var builder = DiscordClientBuilder.CreateDefault(token, DiscordIntents.AllUnprivileged | DiscordIntents.MessageContents)
+                .ConfigureServices(services =>
+                {
+                    services.AddSingleton<BotDB>();
+                })
+                .UseCommands((ServiceProvider, extension) =>
+                {
+                    extension.AddCommands([typeof(SeniorModeration)]);
+                });
 
             // responds
             builder.ConfigureEventHandlers(
