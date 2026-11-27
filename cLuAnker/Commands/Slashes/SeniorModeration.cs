@@ -1,142 +1,18 @@
 ﻿using DSharpPlus.Commands;
-using DSharpPlus.Commands.ContextChecks;
 using DSharpPlus.Commands.Processors.SlashCommands;
-using DSharpPlus.Commands.Processors.SlashCommands.ArgumentModifiers;
-using DSharpPlus.Commands.Processors.TextCommands;
 using DSharpPlus.Commands.Trees.Metadata;
 using DSharpPlus.Entities;
-using DSharpPlus.Interactivity;
-using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using System.Linq.Expressions;
-using System.Security;
 using System.Text;
-using System.Threading.Channels;
 using System.Threading.Tasks;
 
-namespace cLuAnker.Commands
+namespace cLuAnker.Commands.Slashes
 {
-    public class SlashCommands
+    public class SeniorModeration
     {
-        [Command("Help")]
-        [Description("View a list of commands")]
-        [AllowedProcessors(typeof(SlashCommandProcessor))]
-        public async Task Help(SlashCommandContext ctx)
-        {
-            var embed = new DiscordEmbedBuilder()
-                .WithTitle("cLuAnker Command List")
-                .WithDescription("Here, you can find all commands.")
-                .WithColor(DiscordColor.Orange)
-                .AddField("!/help", "Shows this!")
-                .AddField("!/ping", "Check latency or \'get ping information\'.")
-                .AddField("!pong", "why")
-                .AddField("!parry", "+PARRY")
-                .AddField("!opendoor", "8-3")
-                .AddField("/theirRank", "Prints the member's permission in numbers. Usage: /theirRank (member)")
-                .AddField("/chat", "Send a message as the bot. Usage: /chat (message) (messageId?) (replyPing?)")
-                .AddField("/silence", "Times out the specific member with a duration. Usage: /silence (member) (durationInSeconds?) (reason?)")
-                .AddField("/unsilence", "Untimeouts a timed out member. Usage: /unsilence (member)")
-                .AddField("/blam", "Kicks a member from the server. Usage: /blam (member) (reason?) (DmMember?)")
-                .AddField("/slime", "Bans a member from the server. Usage: /slime (member) (deleteDurationInHour?) (reason?) (DmMember?)")
-                .AddField("/pardon", "Unbans a banned member from the server. Usage: /pardon (memberId) (reason?)")
-                .AddField("/roll", "Rolls a number from X to X! Usage: /roll (start) (end)")
-                .WithFooter("\'?\' = optional, \'!\' = prefix, \'/\' = command");
-
-            var builder = new DiscordInteractionResponseBuilder()
-                .AddEmbed(embed)
-                .AsEphemeral(true);
-
-            await ctx.RespondAsync(builder);
-        }
-        [Command("Ping")]
-        [Description("Get ping information")]
-        [AllowedProcessors(typeof(SlashCommandProcessor))]
-        public async Task Ping(SlashCommandContext ctx)
-        {
-            var StartTime = DateTime.UtcNow;
-
-            var latency = (int)(DateTime.UtcNow - StartTime).TotalMilliseconds;
-            await ctx.RespondAsync($"<:checkmark:1569848187622006994> pong! ({latency} ms)");
-        }
-        [Command("TheirRank")]
-        [Description("Prints the user permission in \'numbers\'.")]
-        [AllowedProcessors(typeof(SlashCommandProcessor))]
-        public async Task TheirRank(SlashCommandContext ctx, DiscordMember member)
-        {
-            try
-            {
-                member ??= ctx.Member;
-                var channelPerms = ctx.Channel.PermissionsFor(member);
-                string memberPerms = member.Permissions.ToString();
-                string channelPerm = channelPerms.ToString();
-
-                var embed = new DiscordEmbedBuilder()
-                    .WithTitle($"{member.DisplayName}'s perms are:")
-                    .WithColor(DiscordColor.Azure)
-                    .AddField("for the whole server?", $"```\n{memberPerms}\n```")
-                    .AddField($"in #{ctx.Channel.Name} tho?", $"```\n{channelPerm}\n```")
-                    .WithFooter("Maybe use that link to figure out what these numbers mean")
-                    .WithUrl("https://cordbase.gg/tools/permissions-calculator");
-
-                await ctx.RespondAsync(embed: embed);
-            }
-            catch (Exception ex)
-            {
-                await ctx.RespondAsync($"<:error:1569848188419055767> Something went wrong! {ex.Message}", ephemeral: true);
-            }
-        }
-        [Command("Chat")]
-        [Description("Larp as the bot")]
-        [RequirePermissions(DiscordPermission.ManageChannels, DiscordPermission.ManageGuild)]
-        [AllowedProcessors(typeof(SlashCommandProcessor))]
-        public async Task Chat(SlashCommandContext ctx, string message, DiscordChannel channel, ulong messageId = 0, bool replyPing = false)
-        {
-            if (!ctx.Member.Permissions.HasPermission(DiscordPermission.ManageChannels))
-            {
-                await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
-                return;
-            }
-            else if (!ctx.Member.Permissions.HasPermission(DiscordPermission.ManageGuild))
-            {
-                await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
-                return;
-            }
-            else if (messageId == 0)
-            {
-                try
-                {
-                    await channel.SendMessageAsync(message);
-                    Console.WriteLine($"{ctx.User.GlobalName} has chatted in {channel.Name} saying: \"{message}\"");
-                    await ctx.RespondAsync("done :)", ephemeral: true);
-                }
-                catch (Exception ex)
-                {
-                    await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up while trying to larp: {ex.Message}", ephemeral: true);
-                }
-            }
-            else
-            {
-                try
-                {
-                    DiscordMessage targetMessage = await channel.GetMessageAsync(messageId);
-
-                    var replyBuilder = new DiscordMessageBuilder()
-                        .WithContent(message)
-                        .WithReply(targetMessage.Id, replyPing);
-
-                    await channel.SendMessageAsync(replyBuilder);
-                    Console.WriteLine($"{ctx.User.GlobalName} has replyed to a message({messageId}) in {channel.Name} saying: \"{message}\"");
-                    await ctx.RespondAsync("done :)", ephemeral: true);
-                }
-                catch (Exception ex)
-                {
-                    await ctx.RespondAsync($"<:error:1569848188419055767> Failed to reply to message \"{messageId}\": {ex.Message}", ephemeral: true);
-                }
-            }
-        }
         [Command("Silence")]
         [Description("Timeout Member with a Specific Time")]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
@@ -275,30 +151,6 @@ namespace cLuAnker.Commands
                 {
                     await ctx.RespondAsync($"<:error:1569848188419055767> Something went wrong trying to pardon {memberId}: {ex.Message}", ephemeral: true);
                 }
-        }
-        [Command("Roll")]
-        [Description("Rolls a number from X to X!")]
-        [AllowedProcessors(typeof(SlashCommandProcessor))]
-        public async Task Roll(SlashCommandContext ctx, int start, int end)
-        {
-            await ctx.RespondAsync("<:Information:1569848189358571550> Let's go gambling!");
-            await Task.Delay(3500);
-            try
-            {
-                Random rand = new Random();
-
-                int result = rand.Next(start, end);
-
-                var reply = new DiscordMessageBuilder()
-                    .WithContent($"<:Information:1569848189358571550> The endless dice has spoken: {result}");
-
-                await ctx.EditResponseAsync(reply);
-            }
-            catch (Exception ex)
-            {
-                await ctx.DeleteResponseAsync();
-                await ctx.RespondAsync($"<:error:1569848188419055767> The endless dice exploded! Something went wrong! {ex.Message}", ephemeral: true);
-            }
         }
     }
 }
