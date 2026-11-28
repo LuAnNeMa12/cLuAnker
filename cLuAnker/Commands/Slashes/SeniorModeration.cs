@@ -163,9 +163,30 @@ namespace cLuAnker.Commands.Slashes
         [AllowedProcessors(typeof(SlashCommandProcessor))]
         public async Task Blam(SlashCommandContext ctx, DiscordMember member, string reason = null, bool DmMember = false)
         {
+            DiscordMember thisBot = await ctx.Guild.GetMemberAsync(ctx.Client.CurrentUser.Id);
             if (!ctx.Member.Permissions.HasPermission(DiscordPermission.KickMembers))
             {
                 await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
+                return;
+            }
+            else if (member.IsOwner)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> you can't blam the server owner dummy", ephemeral: true);
+                return;
+            }
+            else if (member.Id == ctx.Client.CurrentUser.Id)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767><:error:1569848188419055767><:error:1569848188419055767> do you think i'm stupid", ephemeral: true);
+                return;
+            }
+            else if (member.Hierarchy >= thisBot.Hierarchy)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> The target has more aura than the bot! (is member role higher than bot or equal to the bot in hierarchy?)", ephemeral: true);
+                return;
+            }
+            else if (member.Hierarchy >= ctx.Member.Hierarchy)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> The target has more aura than you! (Moderation priority is lower than target.)", ephemeral: true);
                 return;
             }
             else try
@@ -187,9 +208,30 @@ namespace cLuAnker.Commands.Slashes
         [AllowedProcessors(typeof(SlashCommandProcessor))]
         public async Task Slime(SlashCommandContext ctx, DiscordMember member, int deleteDurationInHour = 2, string reason = null, bool DmMember = false)
         {
+            DiscordMember thisBot = await ctx.Guild.GetMemberAsync(ctx.Client.CurrentUser.Id);
             if (!ctx.Member.Permissions.HasPermission(DiscordPermission.BanMembers))
             {
                 await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
+                return;
+            }
+            else if (member.IsOwner)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> you can't slime out the server owner dummy", ephemeral: true);
+                return;
+            }
+            else if (member.Id == ctx.Client.CurrentUser.Id)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767><:error:1569848188419055767><:error:1569848188419055767> do you think i'm stupid", ephemeral: true);
+                return;
+            }
+            else if (member.Hierarchy >= thisBot.Hierarchy)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> The target has more aura than the bot! (is member role higher than bot or equal to the bot in hierarchy?)", ephemeral: true);
+                return;
+            }
+            else if (member.Hierarchy >= ctx.Member.Hierarchy)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> The target has more aura than you! (Moderation priority is lower than target.)", ephemeral: true);
                 return;
             }
             else try
