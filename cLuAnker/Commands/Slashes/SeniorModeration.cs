@@ -70,21 +70,23 @@ namespace cLuAnker.Commands.Slashes
         [AllowedProcessors(typeof(SlashCommandProcessor))]
         public async Task Warnings(SlashCommandContext ctx, DiscordUser user)
         {
+            await ctx.DeferResponseAsync();
+
             if (ctx.Guild == null)
             {
-                await ctx.RespondAsync("<:error:1569848188419055767> Server was null!", ephemeral: true);
+                await ctx.EditResponseAsync("<:error:1569848188419055767> Server was null!");
                 return;
             }
             var reasons = await _db.GetWarningsAsync(ctx.Guild.Id, user.Id);
             if (reasons.Count == 0)
             {
-                await ctx.RespondAsync("<:Information:1569848189358571550> User has no warnings!");
+                await ctx.EditResponseAsync("<:Information:1569848189358571550> User has no warnings!");
                 return;
             }
             try
             {
                 var formatted = string.Join("\n", reasons.Select((r, i) => $"**{i + 1}.**{r}"));
-                await ctx.RespondAsync($"Warnings for {user.Username}({reasons.Count}):**\n{formatted}");
+                await ctx.EditResponseAsync($"Warnings for {user.Username}({reasons.Count}):**\n{formatted}");
             }
             catch (Exception ex)
             {
