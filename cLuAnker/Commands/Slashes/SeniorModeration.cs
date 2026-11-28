@@ -59,7 +59,7 @@ namespace cLuAnker.Commands.Slashes
 
             if (deletedCount == 0)
             {
-                await ctx.FollowupAsync($"<:Information:1569848189358571550> {user.Username} had no warnings to clear.");
+                await ctx.RespondAsync($"<:Information:1569848189358571550> {user.Username} had no warnings to clear.");
                 return;
             }
 
@@ -88,7 +88,7 @@ namespace cLuAnker.Commands.Slashes
             }
             catch (Exception ex)
             {
-                await ctx.RespondAsync($"Something screwed up when trying to view warnings! {ex.Message}");
+                await ctx.RespondAsync($"Something screwed up when trying to view warnings! {ex.Message}", ephemeral: true);
             }
         }
         [Command("Silence")]
