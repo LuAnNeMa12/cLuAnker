@@ -36,9 +36,9 @@ namespace cLuAnker.Commands.Slashes
                 await _db.AddWarningAsync(ctx.Guild.Id, user.Id, reason);
                 if (DmUser == true)
                 {
-                    await user.SendMessageAsync($"<:warning:1569848208153387098> You have been warned from {ctx.Guild.Name} for {reason}. You have {reasons.Count} warnings.");
+                    await user.SendMessageAsync($"<:warning:1569848208153387098> You have been warned from {ctx.Guild.Name} for {reason}. You have {reasons.Count + 1} warning(s).");
                 }
-                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was warned for {reason}. They have {reasons.Count} warnings.");
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was warned for {reason}. They have {reasons.Count + 1} warning(s).");
             }
             catch (Exception ex)
             {
@@ -63,30 +63,28 @@ namespace cLuAnker.Commands.Slashes
                 return;
             }
 
-            await ctx.RespondAsync($"<:checkmark:1569848187622006994> Cleared {deletedCount} warning(s) for {user.Username}!");
+            await ctx.RespondAsync($"<:checkmark:1569848187622006994> Cleared {deletedCount} warning(s) for {user.Username}!", ephemeral: true);
         }
         [Command("Warnings")]
         [Description("View a user's warnings")]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
         public async Task Warnings(SlashCommandContext ctx, DiscordUser user)
         {
-            await ctx.DeferResponseAsync();
-
             if (ctx.Guild == null)
             {
-                await ctx.EditResponseAsync("<:error:1569848188419055767> Server was null!");
+                await ctx.RespondAsync("<:error:1569848188419055767> Server was null!", ephemeral: true);
                 return;
             }
             var reasons = await _db.GetWarningsAsync(ctx.Guild.Id, user.Id);
             if (reasons.Count == 0)
             {
-                await ctx.EditResponseAsync("<:Information:1569848189358571550> User has no warnings!");
+                await ctx.RespondAsync("<:Information:1569848189358571550> User has no warnings!");
                 return;
             }
             try
             {
-                var formatted = string.Join("\n", reasons.Select((r, i) => $"**{i + 1}.**{r}"));
-                await ctx.EditResponseAsync($"Warnings for {user.Username}({reasons.Count}):**\n{formatted}");
+                var formatted = string.Join("\n", reasons.Select((r, i) => $"**{i + 1}. **{r}"));
+                await ctx.RespondAsync($"Warnings for {user.Username}({reasons.Count}):\n{formatted}");
             }
             catch (Exception ex)
             {

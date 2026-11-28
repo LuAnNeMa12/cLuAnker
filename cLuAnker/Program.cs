@@ -31,10 +31,6 @@ namespace cLuAnker
                 .ConfigureServices(services =>
                 {
                     services.AddSingleton<BotDB>();
-                })
-                .UseCommands((ServiceProvider, extension) =>
-                {
-                    extension.AddCommands([typeof(SeniorModeration)]);
                 });
 
             // responds
