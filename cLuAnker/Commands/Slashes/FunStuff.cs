@@ -115,7 +115,7 @@ namespace cLuAnker.Commands.Slashes
 
                 string result = possibleResponses[Random.Shared.Next(possibleResponses.Length)];
 
-                await ctx.EditResponseAsync($"> *Question: {question}*\n{DiscordEmoji.FromUnicode("🐚")} says: {result}");
+                await ctx.EditResponseAsync($"> *Question: {question}*\nThe Magic Conch Shell says: \"{result}\"");
             }
             catch (Exception ex)
             {
