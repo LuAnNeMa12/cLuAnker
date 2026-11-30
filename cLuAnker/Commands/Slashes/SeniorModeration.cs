@@ -30,6 +30,16 @@ namespace cLuAnker.Commands.Slashes
                 await ctx.RespondAsync("<:error:1569848188419055767> Server was null!", ephemeral: true);
                 return;
             }
+            else if (!ctx.Member.Permissions.HasPermission(DiscordPermission.ModerateMembers))
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
+                return;
+            }
+            else if (user.Id == ctx.Client.CurrentUser.Id)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767><:error:1569848188419055767><:error:1569848188419055767> do you think i'm stupid", ephemeral: true);
+                return;
+            }
             var reasons = await _db.GetWarningsAsync(ctx.Guild.Id, user.Id);
             try
             {
@@ -55,6 +65,11 @@ namespace cLuAnker.Commands.Slashes
                 await ctx.RespondAsync("<:error:1569848188419055767> Server was null!", ephemeral: true);
                 return;
             }
+            else if (!ctx.Member.Permissions.HasPermission(DiscordPermission.ModerateMembers))
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
+                return;
+            }
             int deletedCount = await _db.ClearWarningsAsync(ctx.Guild.Id, user.Id);
 
             if (deletedCount == 0)
@@ -73,6 +88,11 @@ namespace cLuAnker.Commands.Slashes
             if (ctx.Guild == null)
             {
                 await ctx.RespondAsync("<:error:1569848188419055767> Server was null!", ephemeral: true);
+                return;
+            }
+            else if (!ctx.Member.Permissions.HasPermission(DiscordPermission.ModerateMembers))
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
                 return;
             }
             var reasons = await _db.GetWarningsAsync(ctx.Guild.Id, user.Id);

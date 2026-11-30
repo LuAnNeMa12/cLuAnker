@@ -87,5 +87,40 @@ namespace cLuAnker.Commands.Slashes
                 await ctx.RespondAsync($"<:error:1569848188419055767> The endless dice exploded! Something went wrong! {ex.Message}", ephemeral: true);
             }
         }
+        [Command("Mcs")]
+        [Description("Ask the magic conch shell!")]
+        [AllowedProcessors(typeof(SlashCommandProcessor))]
+        public async Task Mcs(SlashCommandContext ctx, string question)
+        {
+            await ctx.RespondAsync("<:Information:1569848189358571550> You ask the magic conch shell...");
+            await Task.Delay(3500);
+            try
+            {
+                string[] possibleResponses =
+                [
+                    "Maybe, someday.",
+                    "Nothing.",
+                    "No.",
+                    "I don't think so.",
+                    "Yes.",
+                    "Try asking again.",
+                    "In your dreams.",
+                    "I doubt it.",
+                    "I couldn't quite get that.",
+                    "Nope.",
+                    "Not at all.",
+                    "Don't count on it.",
+                    "Better not tell you now."
+                ];
+
+                string result = possibleResponses[Random.Shared.Next(possibleResponses.Length)];
+
+                await ctx.EditResponseAsync($"> *Question: {question}*\n{DiscordEmoji.FromUnicode("🐚")} says: {result}");
+            }
+            catch (Exception ex)
+            {
+                await ctx.FollowupAsync($"The Magic Conch failed to respond! {ex.Message}", true);
+            }
+        }
     }
 }
