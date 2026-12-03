@@ -3,6 +3,7 @@ using DSharpPlus.Commands;
 using DSharpPlus.Commands.Processors.SlashCommands;
 using DSharpPlus.Commands.Trees.Metadata;
 using DSharpPlus.Entities;
+using DSharpPlus.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -226,49 +227,28 @@ namespace cLuAnker.Commands.Slashes
         [Command("Slime")]
         [Description("Ban a member from the server")]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
-        public async Task Slime(SlashCommandContext ctx, DiscordMember member, int deleteDurationInHour = 2, string reason = null, bool DmMember = false)
+        public async Task Slime(SlashCommandContext ctx, DiscordUser user, int deleteDurationInHour = 2, string reason = null, bool DmMember = false)
         {
             DiscordMember thisBot = await ctx.Guild.GetMemberAsync(ctx.Client.CurrentUser.Id);
-            if (!ctx.Member.Permissions.HasPermission(DiscordPermission.BanMembers))
-            {
-                await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
-                return;
-            }
-            else if (member.IsOwner)
-            {
-                await ctx.RespondAsync("<:error:1569848188419055767> you can't slime out the server owner dummy", ephemeral: true);
-                return;
-            }
-            else if (member.Id == ctx.Client.CurrentUser.Id)
-            {
-                await ctx.RespondAsync("<:error:1569848188419055767><:error:1569848188419055767><:error:1569848188419055767> do you think i'm stupid", ephemeral: true);
-                return;
-            }
-            else if (member.Hierarchy >= thisBot.Hierarchy)
-            {
-                await ctx.RespondAsync("<:error:1569848188419055767> The target has more aura than the bot! (is member role higher than bot or equal to the bot in hierarchy?)", ephemeral: true);
-                return;
-            }
-            else if (member.Hierarchy >= ctx.Member.Hierarchy)
-            {
-                await ctx.RespondAsync("<:error:1569848188419055767> The target has more aura than you! (Moderation priority is lower than target.)", ephemeral: true);
-                return;
-            }
+            DiscordMember member = await ctx.Guild.GetMemberAsync(user.Id);
+            TimeSpan hourDuration = TimeSpan.FromHours(deleteDurationInHour);
             else try
+            {
+                if (DmMember == true)
                 {
-                    TimeSpan hourDuration = TimeSpan.FromHours(deleteDurationInHour);
-                    if (DmMember == true)
-                    {
-                        await member.SendMessageAsync($"<:warning:1569848208153387098> You were slimed out from {ctx.Guild.Name}\nReason:{reason}\nYou cannot come back from {ctx.Guild.Name} until a moderator pardons you.");
-                    }
-                    await member.BanAsync(hourDuration, reason);
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was lowkey slimed out for {reason}, Their messages have been deleted for the past {deleteDurationInHour}hour(s).");
+                    await member.SendMessageAsync($"<:warning:1569848208153387098> You were slimed out from {ctx.Guild.Name}\nReason:{reason}\nYou cannot come back from {ctx.Guild.Name} until a moderator pardons you.");
                 }
-                catch (Exception ex)
-                {
-                    await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to slime out {member.DisplayName}({member.Username}): {ex.Message}", ephemeral: true);
-
-                }
+                await member.BanAsync(hourDuration, reason);
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was lowkey slimed out for {reason}, Their messages have been deleted for the past {deleteDurationInHour}hour(s).");
+            }
+            catch (NotFoundException)
+            {
+                await ctx.Guild.BanMemberAsync(member.Id, hourDuration, reason);
+            }
+            catch (Exception ex)
+            {
+                await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to slime out {member.DisplayName}({member.Username}): {ex.Message}", ephemeral: true);
+            }
         }
         [Command("Pardon")]
         [Description("Unbans a banned member")]
