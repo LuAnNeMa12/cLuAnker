@@ -229,21 +229,22 @@ namespace cLuAnker.Commands.Slashes
         [AllowedProcessors(typeof(SlashCommandProcessor))]
         public async Task Slime(SlashCommandContext ctx, DiscordUser user, int deleteDurationInHour = 2, string reason = null, bool DmMember = false)
         {
+            if (ctx.Guild == null)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> You're not in the aura-farming gym! (You need to be in a server to use this command", ephemeral: true);
+                return;
+            }
+            if (!ctx.Member.Permissions.HasPermission(DiscordPermission.BanMembers))
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
+                return;
+            }
             DiscordMember thisBot = await ctx.Guild.GetMemberAsync(ctx.Client.CurrentUser.Id);
             DiscordMember member = await ctx.Guild.GetMemberAsync(user.Id);
             TimeSpan hourDuration = TimeSpan.FromHours(deleteDurationInHour);
             try
             {
-                if (ctx.Guild == null)
-                {
-                    await ctx.RespondAsync("<:error:1569848188419055767> You're not in the aura-farming gym! (You need to be in a server to use this command", ephemeral: true);
-                }
-                if (!ctx.Member.Permissions.HasPermission(DiscordPermission.BanMembers))
-                {
-                    await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
-                    return;
-                }
-                else if (member.IsOwner)
+                if (member.IsOwner)
                 {
                     await ctx.RespondAsync("<:error:1569848188419055767> you can't slime out the server owner dummy", ephemeral: true);
                     return;
@@ -263,7 +264,7 @@ namespace cLuAnker.Commands.Slashes
                     await ctx.RespondAsync("<:error:1569848188419055767> The target has more aura than you! (Moderation priority is lower than target.)", ephemeral: true);
                     return;
                 }
-                if (DmMember == true)
+                if (DmMember == true && member != null)
                 {
                     await member.SendMessageAsync($"<:warning:1569848208153387098> You were slimed out from {ctx.Guild.Name}\nReason:{reason}\nYou cannot come back from {ctx.Guild.Name} until a moderator pardons you.");
                 }
@@ -273,6 +274,14 @@ namespace cLuAnker.Commands.Slashes
             catch (NotFoundException)
             {
                 await ctx.Guild.BanMemberAsync(user.Id, hourDuration, reason);
+                if (DmMember == true)
+                {
+                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was lowkey slimed out for {reason}, Their messages have been deleted for the past {deleteDurationInHour}hour(s).\n-# This user wasn't in {ctx.Guild.Name} so they couldn't be DM'd.");
+                }
+                else
+                {
+                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was lowkey slimed out for {reason}, Their messages have been deleted for the past {deleteDurationInHour}hour(s).");
+                }
             }
             catch (Exception ex)
             {
