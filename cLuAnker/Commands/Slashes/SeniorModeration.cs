@@ -47,9 +47,9 @@ namespace cLuAnker.Commands.Slashes
                 await _db.AddWarningAsync(ctx.Guild.Id, user.Id, reason);
                 if (DmUser == true)
                 {
-                    await user.SendMessageAsync($"<:warning:1569848208153387098> You have been warned from {ctx.Guild.Name} for {reason}. You have {reasons.Count + 1} warning(s).");
+                    await user.SendMessageAsync($"<:warning:1569848208153387098> You have been warned from {ctx.Guild.Name} for the following reason: \"{reason}\". You have {reasons.Count + 1} warning(s).");
                 }
-                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was warned for {reason}. They have {reasons.Count + 1} warning(s).");
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was warned for the following reason: \"{reason}\". They have {reasons.Count + 1} warning(s).");
             }
             catch (Exception ex)
             {
@@ -217,7 +217,7 @@ namespace cLuAnker.Commands.Slashes
                         await member.SendMessageAsync($"<:warning:1569848208153387098> You were BLAMMED from {ctx.Guild.Name}\nReason:{reason}");
                     }
                     await member.RemoveAsync(reason);
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was blammed for {reason}");
+                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was blammed for the following reason: \"{reason}\"");
                 }
                 catch (Exception ex)
                 {
@@ -269,18 +269,18 @@ namespace cLuAnker.Commands.Slashes
                     await member.SendMessageAsync($"<:warning:1569848208153387098> You were slimed out from {ctx.Guild.Name}\nReason:{reason}\nYou cannot come back from {ctx.Guild.Name} until a moderator pardons you.");
                 }
                 await member.BanAsync(hourDuration, reason);
-                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was lowkey slimed out for {reason}, Their messages have been deleted for the past {deleteDurationInHour}hour(s).");
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was lowkey slimed out for the following reason: \"{reason}\", Their messages have been deleted for the past {deleteDurationInHour}hour(s).");
             }
             catch (NotFoundException)
             {
                 await ctx.Guild.BanMemberAsync(user.Id, hourDuration, reason);
                 if (DmMember == true)
                 {
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was lowkey slimed out for {reason}, Their messages have been deleted for the past {deleteDurationInHour}hour(s).\n-# This user wasn't in {ctx.Guild.Name} so they couldn't be DM'd.");
+                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was lowkey slimed out for the following reason: \"{reason}\", Their messages have been deleted for the past {deleteDurationInHour}hour(s).\n-# This user wasn't in {ctx.Guild.Name} so they couldn't be DM'd.");
                 }
                 else
                 {
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was lowkey slimed out for {reason}, Their messages have been deleted for the past {deleteDurationInHour}hour(s).");
+                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was lowkey slimed out for the following reason: \"{reason}\", Their messages have been deleted for the past {deleteDurationInHour}hour(s).");
                 }
             }
             catch (Exception ex)
