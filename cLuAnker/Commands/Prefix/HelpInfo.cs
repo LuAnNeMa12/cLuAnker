@@ -1,4 +1,5 @@
 ﻿using DSharpPlus.Commands;
+using DSharpPlus.Commands.Processors.SlashCommands.Metadata;
 using DSharpPlus.Commands.Processors.TextCommands;
 using DSharpPlus.Commands.Trees.Metadata;
 using DSharpPlus.Entities;
@@ -16,6 +17,8 @@ namespace cLuAnker.Commands.Prefix
         [Command("help")]
         [Description("me")]
         [AllowedProcessors(typeof(TextCommandProcessor))]
+        [InteractionInstallType(DiscordApplicationIntegrationType.UserInstall, DiscordApplicationIntegrationType.GuildInstall)]
+        [InteractionAllowedContexts(DiscordInteractionContextType.Guild, DiscordInteractionContextType.BotDM, DiscordInteractionContextType.PrivateChannel)]
         public async Task Help(TextCommandContext ctx)
         {
             var embed = new DiscordEmbedBuilder()
@@ -38,7 +41,10 @@ namespace cLuAnker.Commands.Prefix
                 .AddField("/slime", "Bans a member from the server. Usage: /slime (member) (deleteDurationInHour?) (reason?) (DmMember?)")
                 .AddField("/pardon", "Unbans a banned member from the server. Usage: /pardon (memberId) (reason?)")
                 .AddField("/roll", "Rolls a number from X to X! Usage: /roll (start) (end)")
-                .WithFooter("\'?\' = optional, \'!\' = prefix, \'/\' = command");
+                .AddField("|/mcs", "Ask the Magic Conch Shell a question! Usage: /mcs (question)")
+                .AddField("|!/coin", "Heads or Tails..and maybe a third option? Usage: /coin")
+                .AddField("|/gif", "Turns a image Usage: /gif (image)")
+                .WithFooter("\'?\' = optional, \'!\' = prefix, \'/\' = command, \'|\' = user-sided support");
 
             await ctx.RespondAsync(embed);
         }

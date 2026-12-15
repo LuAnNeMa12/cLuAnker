@@ -38,11 +38,13 @@ namespace cLuAnker.Commands.Slashes
                 .AddField("/slime", "Bans a member from the server. Usage: /slime (member) (deleteDurationInHour?) (reason?) (DmMember?)")
                 .AddField("/pardon", "Unbans a banned member from the server. Usage: /pardon (memberId) (reason?)")
                 .AddField("/roll", "Rolls a number from X to X! Usage: /roll (start) (end)")
-                .WithFooter("\'?\' = optional, \'!\' = prefix, \'/\' = command");
+                .AddField("|/mcs", "Ask the Magic Conch Shell a question! Usage: /mcs (question)")
+                .AddField("|!/coin", "Heads or Tails..and maybe a third option? Usage: /coin")
+                .AddField("|/gif", "Turns a image Usage: /gif (image)")
+                .WithFooter("\'?\' = optional, \'!\' = prefix, \'/\' = command, \'|\' = user-sided support");
 
             var builder = new DiscordInteractionResponseBuilder()
-                .AddEmbed(embed)
-                .AsEphemeral(true);
+                .AddEmbed(embed);
 
             await ctx.RespondAsync(builder);
         }
