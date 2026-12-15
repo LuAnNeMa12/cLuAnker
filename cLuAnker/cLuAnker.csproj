@@ -16,7 +16,9 @@
     <PackageReference Include="DSharpPlus" Version="5.0.0-nightly-02569" />
     <PackageReference Include="DSharpPlus.Commands" Version="5.0.0-nightly-02569" />
     <PackageReference Include="DSharpPlus.Interactivity" Version="5.0.0-nightly-02569" />
+    <PackageReference Include="FFMpegCore" Version="6.0.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.23" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
   </ItemGroup>
 
 </Project>

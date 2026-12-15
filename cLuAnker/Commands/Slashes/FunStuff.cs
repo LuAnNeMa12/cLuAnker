@@ -1,12 +1,14 @@
 ﻿using DSharpPlus.Commands;
 using DSharpPlus.Commands.ContextChecks;
 using DSharpPlus.Commands.Processors.SlashCommands;
+using DSharpPlus.Commands.Processors.SlashCommands.Metadata;
 using DSharpPlus.Commands.Trees.Metadata;
 using DSharpPlus.Entities;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -66,6 +68,8 @@ namespace cLuAnker.Commands.Slashes
         [Command("Roll")]
         [Description("Rolls a number from X to X!")]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
+        [InteractionInstallType(DiscordApplicationIntegrationType.UserInstall, DiscordApplicationIntegrationType.GuildInstall)]
+        [InteractionAllowedContexts(DiscordInteractionContextType.Guild, DiscordInteractionContextType.BotDM, DiscordInteractionContextType.PrivateChannel)]
         public async Task Roll(SlashCommandContext ctx, int start, int end)
         {
             await ctx.RespondAsync("<:Information:1569848189358571550> Let's go gambling!");
@@ -90,6 +94,8 @@ namespace cLuAnker.Commands.Slashes
         [Command("Mcs")]
         [Description("Ask the magic conch shell!")]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
+        [InteractionInstallType(DiscordApplicationIntegrationType.UserInstall, DiscordApplicationIntegrationType.GuildInstall)]
+        [InteractionAllowedContexts(DiscordInteractionContextType.Guild, DiscordInteractionContextType.BotDM, DiscordInteractionContextType.PrivateChannel)]
         public async Task Mcs(SlashCommandContext ctx, string question)
         {
             await ctx.RespondAsync("<:Information:1569848189358571550> You ask the magic conch shell...");
@@ -120,6 +126,37 @@ namespace cLuAnker.Commands.Slashes
             catch (Exception ex)
             {
                 await ctx.FollowupAsync($"The Magic Conch failed to respond! {ex.Message}", true);
+            }
+        }
+        [Command("Coin")]
+        [Description("Throw a coin into the air")]
+        [AllowedProcessors(typeof(SlashCommandProcessor))]
+        [InteractionInstallType(DiscordApplicationIntegrationType.UserInstall, DiscordApplicationIntegrationType.GuildInstall)]
+        [InteractionAllowedContexts(DiscordInteractionContextType.Guild, DiscordInteractionContextType.BotDM, DiscordInteractionContextType.PrivateChannel)]
+        public async Task Coin(SlashCommandContext ctx)
+        {
+            await ctx.RespondAsync("<:Information:1569848189358571550> You throw a coin into the air...");
+            await Task.Delay(3500);
+            bool SPECIAL = Random.Shared.NextDouble() < 0.1;
+
+            try
+            {
+                if (SPECIAL == true)
+                {
+                    await ctx.EditResponseAsync("<:Information:1569848189358571550> As the coin starts to fall, somebody shoots the coin and it RICOSHOTs. Machine.");
+                }
+                else if (Random.Shared.Next(2) == 0)
+                {
+                    await ctx.EditResponseAsync("<:Information:1569848189358571550> The coin lands in your non-existent hand. It was heads.");
+                }
+                else
+                {
+                    await ctx.EditResponseAsync("<:Information:1569848189358571550> The coin lands in your non-existent hand. It was tails.");
+                }
+            }
+            catch (Exception ex)
+            {
+                await ctx.EditResponseAsync($"<:error:1569848188419055767> The coin turns black. ({ex.Message})");
             }
         }
     }
