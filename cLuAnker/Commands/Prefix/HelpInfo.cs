@@ -17,8 +17,6 @@ namespace cLuAnker.Commands.Prefix
         [Command("help")]
         [Description("me")]
         [AllowedProcessors(typeof(TextCommandProcessor))]
-        [InteractionInstallType(DiscordApplicationIntegrationType.UserInstall, DiscordApplicationIntegrationType.GuildInstall)]
-        [InteractionAllowedContexts(DiscordInteractionContextType.Guild, DiscordInteractionContextType.BotDM, DiscordInteractionContextType.PrivateChannel)]
         public async Task Help(TextCommandContext ctx)
         {
             var embed = new DiscordEmbedBuilder()

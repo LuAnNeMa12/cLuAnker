@@ -1,5 +1,6 @@
 ﻿using DSharpPlus.Commands;
 using DSharpPlus.Commands.Processors.SlashCommands;
+using DSharpPlus.Commands.Processors.SlashCommands.Metadata;
 using DSharpPlus.Commands.Trees.Metadata;
 using DSharpPlus.Entities;
 using System;
@@ -16,6 +17,8 @@ namespace cLuAnker.Commands.Slashes
         [Command("Help")]
         [Description("View a list of commands")]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
+        [InteractionInstallType(DiscordApplicationIntegrationType.UserInstall, DiscordApplicationIntegrationType.GuildInstall)]
+        [InteractionAllowedContexts(DiscordInteractionContextType.Guild, DiscordInteractionContextType.BotDM, DiscordInteractionContextType.PrivateChannel)]
         public async Task Help(SlashCommandContext ctx)
         {
             var embed = new DiscordEmbedBuilder()
