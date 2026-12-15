@@ -137,7 +137,7 @@ namespace cLuAnker.Commands.Slashes
         {
             await ctx.RespondAsync("<:Information:1569848189358571550> You throw a coin into the air...");
             await Task.Delay(3500);
-            bool SPECIAL = Random.Shared.NextDouble() < 0.1;
+            bool SPECIAL = Random.Shared.NextDouble() < 0.05;
 
             try
             {
