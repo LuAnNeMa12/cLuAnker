@@ -18,8 +18,9 @@ namespace cLuAnker.Commands.Slashes
     {
         [Command("Chat")]
         [Description("Larp as the bot")]
-        [RequirePermissions(DiscordPermission.ManageChannels, DiscordPermission.ManageGuild)]
         [AllowedProcessors(typeof(SlashCommandProcessor))]
+        [InteractionInstallType(DiscordApplicationIntegrationType.GuildInstall)]
+        [InteractionAllowedContexts(DiscordInteractionContextType.Guild)]
         public async Task Chat(SlashCommandContext ctx, string message, DiscordChannel channel, ulong messageId = 0, bool replyPing = false)
         {
             if (!ctx.Member.Permissions.HasPermission(DiscordPermission.ManageChannels))
@@ -63,6 +64,22 @@ namespace cLuAnker.Commands.Slashes
                 {
                     await ctx.RespondAsync($"<:error:1569848188419055767> Failed to reply to message \"{messageId}\": {ex.Message}", ephemeral: true);
                 }
+            }
+        }
+        [Command("Larp")]
+        [Description("Chat but user-sided woag")]
+        [AllowedProcessors(typeof(SlashCommandProcessor))]
+        [InteractionInstallType(DiscordApplicationIntegrationType.UserInstall)]
+        [InteractionAllowedContexts(DiscordInteractionContextType.Guild, DiscordInteractionContextType.BotDM, DiscordInteractionContextType.PrivateChannel)]
+        public async Task Larp(SlashCommandContext ctx, string message)
+        {
+            try
+            {
+                await ctx.RespondAsync($"{message}\n-# ||This was done via Larping||");
+            }
+            catch ( Exception ex )
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> Larping locally failed!: {ex.Message}", ephemeral: true);
             }
         }
         [Command("Roll")]
