@@ -79,7 +79,7 @@ namespace cLuAnker.Commands.Slashes
             }
             catch ( Exception ex )
             {
-                await ctx.RespondAsync("<:error:1569848188419055767> Larping locally failed!: {ex.Message}", ephemeral: true);
+                await ctx.RespondAsync($"<:error:1569848188419055767> Larping locally failed!: {ex.Message}", ephemeral: true);
             }
         }
         [Command("Roll")]
@@ -93,7 +93,7 @@ namespace cLuAnker.Commands.Slashes
             await Task.Delay(3500);
             try
             {
-                Random rand = new Random();
+                Random rand = new();
 
                 int result = rand.Next(start, end);
 

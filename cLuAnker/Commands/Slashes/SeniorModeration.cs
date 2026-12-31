@@ -71,15 +71,22 @@ namespace cLuAnker.Commands.Slashes
                 await ctx.RespondAsync("<:error:1569848188419055767> You aren't sigma enough! (You lack permissions to run this command.)", ephemeral: true);
                 return;
             }
-            int deletedCount = await _db.ClearWarningsAsync(ctx.Guild.Id, user.Id);
-
-            if (deletedCount == 0)
+            else try
             {
-                await ctx.RespondAsync($"<:Information:1569848189358571550> {user.Username} had no warnings to clear.");
-                return;
-            }
+                int deletedCount = await _db.ClearWarningsAsync(ctx.Guild.Id, user.Id);
 
-            await ctx.RespondAsync($"<:checkmark:1569848187622006994> Cleared {deletedCount} warning(s) for {user.Username}!", ephemeral: true);
+                if (deletedCount == 0)
+                {
+                    await ctx.RespondAsync($"<:Information:1569848189358571550> {user.Username} had no warnings to clear.");
+                    return;
+                }
+
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> Cleared {deletedCount} warning(s) for {user.Username}!", ephemeral: true);
+            }
+            catch (Exception ex)
+            {
+                await ctx.RespondAsync($"Something screwed up when trying to clear warnings! {ex.Message}", ephemeral: true);
+            }
         }
         [Command("Warnings")]
         [Description("View a user's warnings")]
@@ -150,6 +157,10 @@ namespace cLuAnker.Commands.Slashes
                 await member.TimeoutAsync(timeOffset, reason);
                 await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName} has been silenced for {durationInSeconds}s");
             }
+            catch (UnauthorizedException)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> I don't work under the peasant treatment, give me the king's crown bud. (Bot doesn't have sufficient permission)", ephemeral: true);
+            }
             catch (Exception ex)
             {
                 await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to silence {member.DisplayName}: {ex.Message}", ephemeral: true);
@@ -173,6 +184,10 @@ namespace cLuAnker.Commands.Slashes
             {
                 await member.TimeoutAsync(null);
                 await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName} was unsilenced.");
+            }
+            catch (UnauthorizedException)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> I don't work under the peasant treatment, give me the king's crown bud. (Bot doesn't have sufficient permission)", ephemeral: true);
             }
             catch (Exception ex)
             {
@@ -211,18 +226,22 @@ namespace cLuAnker.Commands.Slashes
                 return;
             }
             else try
+            {
+                if (DmMember == true)
                 {
-                    if (DmMember == true)
-                    {
-                        await member.SendMessageAsync($"<:warning:1569848208153387098> You were BLAMMED from {ctx.Guild.Name}\nReason:{reason}");
-                    }
-                    await member.RemoveAsync(reason);
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was blammed for the following reason: \"{reason}\"");
+                    await member.SendMessageAsync($"<:warning:1569848208153387098> You were BLAMMED from {ctx.Guild.Name}\nReason:{reason}");
                 }
-                catch (Exception ex)
-                {
-                    await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to blam {member.DisplayName}({member.Username}): {ex.Message}", ephemeral: true);
-                }
+                await member.RemoveAsync(reason);
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> {member.DisplayName}({member.Username}) was blammed for the following reason: \"{reason}\"");
+            }
+            catch (UnauthorizedException)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> I don't work under the peasant treatment, give me the king's crown bud. (Bot doesn't have sufficient permission)", ephemeral: true);
+            }
+            catch (Exception ex)
+            {
+                await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to blam {member.DisplayName}({member.Username}): {ex.Message}", ephemeral: true);
+            }
         }
         [Command("Slime")]
         [Description("Ban a member from the server")]
@@ -283,6 +302,10 @@ namespace cLuAnker.Commands.Slashes
                     await ctx.RespondAsync($"<:checkmark:1569848187622006994> {user.GlobalName}({user.Username}) was lowkey slimed out for the following reason: \"{reason}\", Their messages have been deleted for the past {deleteDurationInHour}hour(s).");
                 }
             }
+            catch (UnauthorizedException)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> I don't work under the peasant treatment, give me the king's crown bud. (Bot doesn't have sufficient permission)", ephemeral: true);
+            }
             catch (Exception ex)
             {
                 await ctx.RespondAsync($"<:error:1569848188419055767> Something screwed up when trying to slime out {member.DisplayName}({member.Username}): {ex.Message}", ephemeral: true);
@@ -299,14 +322,18 @@ namespace cLuAnker.Commands.Slashes
                 return;
             }
             else try
-                {
-                    await ctx.Guild.UnbanMemberAsync(memberId, reason);
-                    await ctx.RespondAsync($"<:checkmark:1569848187622006994> The User ID {memberId} was pardoned successfully");
-                }
-                catch (Exception ex)
-                {
-                    await ctx.RespondAsync($"<:error:1569848188419055767> Something went wrong trying to pardon {memberId}: {ex.Message}", ephemeral: true);
-                }
+            {
+                await ctx.Guild.UnbanMemberAsync(memberId, reason);
+                await ctx.RespondAsync($"<:checkmark:1569848187622006994> The User ID {memberId} was pardoned successfully");
+            }
+            catch (UnauthorizedException)
+            {
+                await ctx.RespondAsync("<:error:1569848188419055767> I don't work under the peasant treatment, give me the king's crown bud. (Bot doesn't have sufficient permission)", ephemeral: true);
+            }
+            catch (Exception ex)
+            {
+                await ctx.RespondAsync($"<:error:1569848188419055767> Something went wrong trying to pardon {memberId}: {ex.Message}", ephemeral: true);
+            }
         }
     }
 }

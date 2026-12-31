@@ -30,6 +30,7 @@ namespace cLuAnker.Commands.Prefix
                 .AddField("!opendoor", "8-3")
                 .AddField("/theirRank", "Prints the member's permission in numbers. Usage: /theirRank (member)")
                 .AddField("/chat", "Send a message as the bot. Usage: /chat (message) (messageId?) (replyPing?)")
+                .AddField("|larp", "Send a message as the bot, but locally and disclaimed. Usage: /larp (message)")
                 .AddField("/warn", "Warn a user. Usage: /warn (user) (reason) (DmUser?)")
                 .AddField("/clearWarnings", "Clear all of a user's warnings. Usage: /clearWarnings (user)")
                 .AddField("/warnings", "View a user's warnings. Usage: /warnings (user)")
